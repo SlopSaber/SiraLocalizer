@@ -18,22 +18,22 @@ namespace SiraLocalizer.UI
     {
         private sealed class UpdateRequest
         {
-            internal readonly int Revision;
-            internal readonly Button Button;
-            internal readonly LocalizedTextMeshProUGUI Text;
-            internal readonly List<ILocalizationDownloader> Downloaders;
-            internal readonly CancellationTokenSource Cancellation = new();
-            internal readonly CancellationToken Token;
-            internal readonly TaskCompletionSource<bool> Drained = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            internal readonly int revision;
+            internal readonly Button button;
+            internal readonly LocalizedTextMeshProUGUI text;
+            internal readonly List<ILocalizationDownloader> downloaders;
+            internal readonly CancellationTokenSource cancellation = new();
+            internal readonly CancellationToken token;
+            internal readonly TaskCompletionSource<bool> drained = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
             internal UpdateRequest(int revision, Button button, LocalizedTextMeshProUGUI text,
                 List<ILocalizationDownloader> downloaders)
             {
-                Revision = revision;
-                Button = button;
-                Text = text;
-                Downloaders = downloaders;
-                Token = Cancellation.Token;
+                this.revision = revision;
+                this.button = button;
+                this.text = text;
+                this.downloaders = downloaders;
+                token = cancellation.Token;
             }
         }
 
@@ -148,7 +148,7 @@ namespace SiraLocalizer.UI
                 _localizationsToDownload = null;
                 var operation = _operation;
                 SetStatus(revision, operation == null ? "CHECK_FOR_UPDATES_BUTTON" :
-                    operation.Downloaders == null ? "CHECKING_FOR_UPDATES" : "DOWNLOADING_UPDATES", operation == null);
+                    operation.downloaders == null ? "CHECKING_FOR_UPDATES" : "DOWNLOADING_UPDATES", operation == null);
                 if (operation != null) WaitForDrain(operation, revision);
             }
             catch (Exception error) { ReportFailure(error); }
@@ -158,7 +158,7 @@ namespace SiraLocalizer.UI
         {
             try
             {
-                await operation.Drained.Task;
+                await operation.drained.Task;
                 if (OwnsView(revision) && _operation == null)
                     SetStatus(revision, "CHECK_FOR_UPDATES_BUTTON", true);
             }
@@ -189,7 +189,7 @@ namespace SiraLocalizer.UI
             _active = false;
             ++_viewRevision;
             DetachButton();
-            try { _operation?.Cancellation.Cancel(); }
+            try { _operation?.cancellation.Cancel(); }
             catch (Exception error) { ReportFailure(error); }
         }
 
@@ -197,15 +197,15 @@ namespace SiraLocalizer.UI
         {
             var button = _listenerButton;
             _listenerButton = null;
-            if (!ReferenceEquals(button, null)) button.onClick.RemoveListener(OnButtonClicked);
+            button?.onClick.RemoveListener(OnButtonClicked);
         }
 
         private bool OwnsView(int revision) => !_disposed && _active && revision == _viewRevision &&
             this != null && isActiveAndEnabled && _button != null && _text != null;
 
-        private bool CanPublish(UpdateRequest request) => OwnsView(request.Revision) &&
-            ReferenceEquals(_operation, request) && !request.Token.IsCancellationRequested &&
-            ReferenceEquals(_button, request.Button) && ReferenceEquals(_text, request.Text);
+        private bool CanPublish(UpdateRequest request) => OwnsView(request.revision) &&
+            ReferenceEquals(_operation, request) && !request.token.IsCancellationRequested &&
+            ReferenceEquals(_button, request.button) && ReferenceEquals(_text, request.text);
 
         private void OnButtonClicked()
         {
@@ -221,43 +221,43 @@ namespace SiraLocalizer.UI
             try
             {
                 if (!CanPublish(request)) return;
-                bool download = request.Downloaders != null;
+                bool download = request.downloaders != null;
                 _logger.Info(download ? "Downloading updates" : "Checking for updates");
-                SetStatus(request.Revision, download ? "DOWNLOADING_UPDATES" : "CHECKING_FOR_UPDATES", false);
-                request.Token.ThrowIfCancellationRequested();
+                SetStatus(request.revision, download ? "DOWNLOADING_UPDATES" : "CHECKING_FOR_UPDATES", false);
+                request.token.ThrowIfCancellationRequested();
                 if (!CanPublish(request)) return;
 
                 if (download)
                 {
                     // These shared mutations must finish once admitted, even if the view closes.
-                    await _localizationManager.DownloadLocalizationsAsync(request.Downloaders, CancellationToken.None, true);
+                    await _localizationManager.DownloadLocalizationsAsync(request.downloaders, CancellationToken.None, true);
                     await _localizationManager.ReloadLocalizations(CancellationToken.None, true);
-                    if (CanPublish(request)) SetStatus(request.Revision, "UPDATED_SUCCESSFULLY", false);
+                    if (CanPublish(request)) SetStatus(request.revision, "UPDATED_SUCCESSFULLY", false);
                 }
                 else
                 {
-                    var updates = await _localizationManager.CheckForUpdatesAsync(request.Token, true);
+                    var updates = await _localizationManager.CheckForUpdatesAsync(request.token, true);
                     if (!CanPublish(request)) return;
                     _localizationsToDownload = updates;
-                    SetStatus(request.Revision, updates.Count > 0 ? "DOWNLOAD_UPDATES" : "NO_UPDATE_FOUND", updates.Count > 0);
+                    SetStatus(request.revision, updates.Count > 0 ? "DOWNLOAD_UPDATES" : "NO_UPDATE_FOUND", updates.Count > 0);
                 }
             }
-            catch (OperationCanceledException) when (request.Token.IsCancellationRequested) { }
+            catch (OperationCanceledException) when (request.token.IsCancellationRequested) { }
             catch (Exception error)
             {
                 ReportFailure(error);
                 if (CanPublish(request))
                 {
-                    if (request.Downloaders == null) _localizationsToDownload = null;
-                    try { SetStatus(request.Revision, "FAILED_TO_UPDATE", true); }
+                    if (request.downloaders == null) _localizationsToDownload = null;
+                    try { SetStatus(request.revision, "FAILED_TO_UPDATE", true); }
                     catch (Exception statusError) { ReportFailure(statusError); }
                 }
             }
             finally
             {
-                request.Cancellation.Dispose();
+                request.cancellation.Dispose();
                 if (ReferenceEquals(_operation, request)) _operation = null;
-                request.Drained.TrySetResult(true);
+                request.drained.TrySetResult(true);
             }
         }
 
