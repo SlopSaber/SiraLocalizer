@@ -2,8 +2,8 @@
 <Project>
   <Import Project="Sdk.props" Sdk="Microsoft.Net.SDK" />
   <PropertyGroup>
-    <BeatSaberDir>D:\BSManager\BSInstances\1.45.3</BeatSaberDir>
-    <GameDirectory>D:\BSManager\BSInstances\1.45.3</GameDirectory>
+    <BeatSaberDir>D:\BSManager\BSInstances\1.46.0</BeatSaberDir>
+    <GameDirectory>D:\BSManager\BSInstances\1.46.0</GameDirectory>
     <ImportBSMTTargets>true</ImportBSMTTargets>
     <BSMTProjectType>BSIPA</BSMTProjectType>
     <GenerateManifest>true</GenerateManifest>
@@ -24,7 +24,7 @@
     <Authors>SIRA</Authors>
     <Copyright>Copyright © SIRA 2020-2025</Copyright>
     <Description>Community localization support in Beat Saber.</Description>
-    <GameVersion>1.45.3</GameVersion>
+    <GameVersion>1.46.0</GameVersion>
     <Version>2.0.4</Version>
     <RepositoryUrl>https://github.com/Auros/SiraLocalizer</RepositoryUrl>
     <PluginFeatures>

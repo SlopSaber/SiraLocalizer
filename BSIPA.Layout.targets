@@ -18,7 +18,7 @@
     <DisableCopyToPlugins>true</DisableCopyToPlugins>
     <EnableReleaseCopy>false</EnableReleaseCopy>
     <CopyPDB>false</CopyPDB>
-    <GameVersion Condition="'$(GameVersion)' == ''">1.45.3</GameVersion>
+    <GameVersion Condition="'$(GameVersion)' == ''">1.46.0</GameVersion>
   </PropertyGroup>
 
   <Target Name="BSIPA_LayoutRequiredFiles" BeforeTargets="BSMT_GenerateManifest;GenerateBSMLManifest;SetFullReleaseInfo;BeforeBuild">
@@ -54,7 +54,8 @@
       <TargetFrameworkDirectory Condition="'$(EnableFrameworkPathOverride)' == 'true'">$(FrameworkPathOverride)</TargetFrameworkDirectory>
       <TargetFrameworkDirectories Condition="'$(EnableFrameworkPathOverride)' == 'true'">$(FrameworkPathOverride)</TargetFrameworkDirectories>
       <DefineConstants>$(DefineConstants);BSIPA_MODS</DefineConstants>
-      <DefineConstants Condition="'$(GameVersion)' == '1.45.3'">$(DefineConstants);BEAT_SABER_1453</DefineConstants>
+      <DefineConstants Condition="'$(GameVersion)' == '1.45.3' OR '$(GameVersion)' == '1.46.0'">$(DefineConstants);BEAT_SABER_1453</DefineConstants>
+      <DefineConstants Condition="'$(GameVersion)' == '1.46.0'">$(DefineConstants);BEAT_SABER_1460</DefineConstants>
     </PropertyGroup>
     <ItemGroup>
       <Reference Include="netstandard" HintPath="$(_BSIPARoot)\Beat Saber_Data\Managed\netstandard.dll" Private="false"
