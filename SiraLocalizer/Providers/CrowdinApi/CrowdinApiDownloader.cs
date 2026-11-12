@@ -70,13 +70,12 @@ namespace SiraLocalizer.Providers.CrowdinApi
 
             if (buildResponse == null)
             {
-                _logger.Error("Could not fetch latest build from Crowdin");
-                return;
+                throw new CrowdinApiException("Could not fetch the latest build from Crowdin.");
             }
 
             long? localBuildId = GetLocalBuildId();
 
-            if (buildResponse.id == localBuildId)
+            if (buildResponse.id == localBuildId && Directory.Exists(kDownloadedFolder))
             {
                 _logger.Info("Latest build is already downloaded");
                 return;
@@ -96,6 +95,7 @@ namespace SiraLocalizer.Providers.CrowdinApi
                 yield break;
             }
 
+            bool failedToReadFile = false;
             foreach (string filePath in Directory.EnumerateFiles(kDownloadedFolder, "*.csv", SearchOption.AllDirectories))
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -118,6 +118,7 @@ namespace SiraLocalizer.Providers.CrowdinApi
                 catch (IOException ex)
                 {
                     _logger.Error($"Failed to read file '{filePath}'\n{ex}");
+                    failedToReadFile = true;
                 }
 
                 if (content != null)
@@ -125,6 +126,7 @@ namespace SiraLocalizer.Providers.CrowdinApi
                     yield return new LocalizationFile(content, 1000);
                 }
             }
+            if (failedToReadFile) throw new IOException("One or more cached Crowdin API localization files could not be read.");
         }
 
         private long? GetLocalBuildId()
@@ -214,6 +216,7 @@ namespace SiraLocalizer.Providers.CrowdinApi
             byte[] data = webRequest.downloadHandler.data;
             await Task.Run(() =>
             {
+                if (File.Exists(kBuildIdPath)) File.Delete(kBuildIdPath);
                 if (Directory.Exists(kDownloadedFolder))
                 {
                     Directory.Delete(kDownloadedFolder, true);

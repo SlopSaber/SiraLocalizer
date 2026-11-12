@@ -71,7 +71,7 @@ namespace SiraLocalizer
             await DownloadLocalizationsAsync(list, cancellationToken);
         }
 
-        internal async Task<List<ILocalizationDownloader>> CheckForUpdatesAsync(CancellationToken cancellationToken)
+        internal async Task<List<ILocalizationDownloader>> CheckForUpdatesAsync(CancellationToken cancellationToken, bool throwOnFailure = false)
         {
             _logger.Info("Checking for updates");
 
@@ -79,50 +79,62 @@ namespace SiraLocalizer
 
             foreach (ILocalizationDownloader localizationDownloader in _localizationDownloaders)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 try
                 {
-
-                    if (await localizationDownloader.CheckForUpdatesAsync(cancellationToken))
+                    bool available = await localizationDownloader.CheckForUpdatesAsync(cancellationToken);
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (available)
                     {
                         _logger.Info($"Updates available from {localizationDownloader.name}");
 
                         list.Add(localizationDownloader);
                     }
                 }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
                 catch (Exception ex)
                 {
+                    cancellationToken.ThrowIfCancellationRequested();
                     _logger.Error($"Error occured while checking for updates for {localizationDownloader.name} ({localizationDownloader.GetType().FullName})\n{ex}");
+                    if (throwOnFailure) throw;
                 }
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             return list;
         }
 
-        internal async Task DownloadLocalizationsAsync(List<ILocalizationDownloader> localizationDownloaders, CancellationToken cancellationToken)
+        internal async Task DownloadLocalizationsAsync(List<ILocalizationDownloader> localizationDownloaders, CancellationToken cancellationToken, bool throwOnFailure = false)
         {
             foreach (ILocalizationDownloader localizationDownloader in localizationDownloaders)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 _logger.Info($"Downloading updates from {localizationDownloader.name}");
 
                 try
                 {
                     await localizationDownloader.DownloadLocalizationsAsync(cancellationToken);
+                    cancellationToken.ThrowIfCancellationRequested();
                 }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
                 catch (Exception ex)
                 {
                     _logger.Error($"Error occured while downloading for updates for {localizationDownloader.name} ({localizationDownloader.GetType().FullName})\n{ex}");
+                    if (throwOnFailure) throw;
                 }
             }
         }
 
-        internal async Task ReloadLocalizations(CancellationToken cancellationToken)
+        internal async Task ReloadLocalizations(CancellationToken cancellationToken, bool throwOnFailure = false)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             DeregisterLocalizations();
-            await RegisterLocalizationsAsync(cancellationToken);
+            await RegisterLocalizationsAsync(cancellationToken, throwOnFailure);
         }
 
-        private async Task RegisterLocalizationsAsync(CancellationToken cancellationToken)
+        private async Task RegisterLocalizationsAsync(CancellationToken cancellationToken, bool throwOnFailure = false)
         {
+            List<Exception> failures = throwOnFailure ? new() : null;
             foreach (ILocalizationProvider localizationProvider in _localizationProviders)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -134,13 +146,17 @@ namespace SiraLocalizer
                         _localizationFiles.Add(file);
                     }
                 }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
                 catch (Exception ex)
                 {
                     _logger.Error($"Error occured while adding localizations from {localizationProvider.GetType().FullName}\n{ex}");
+                    failures?.Add(ex);
                 }
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             LocalizationImporter.ImportFromFiles(Localization.Instance.inputFiles);
+            if (failures?.Count > 0) throw new AggregateException("One or more localization providers failed to reload.", failures);
         }
 
         private void DeregisterLocalizations()

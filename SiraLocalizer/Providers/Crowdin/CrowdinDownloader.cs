@@ -48,9 +48,10 @@ namespace SiraLocalizer.Providers.Crowdin
 
             if (manifest == null)
             {
-                yield break;
+                throw new IOException("Could not read the cached Crowdin manifest.");
             }
 
+            bool failedToReadFile = false;
             foreach (string filePath in manifest.files)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -66,6 +67,7 @@ namespace SiraLocalizer.Providers.Crowdin
                 if (!File.Exists(parsed.pathOnDisk))
                 {
                     _logger.Error($"File '{parsed.pathOnDisk}' not found");
+                    failedToReadFile = true;
                     continue;
                 }
 
@@ -80,6 +82,7 @@ namespace SiraLocalizer.Providers.Crowdin
                 {
                     _logger.Error($"Failed to read file '{parsed.pathOnDisk}'");
                     _logger.Error(ex);
+                    failedToReadFile = true;
                 }
 
                 if (content != null)
@@ -87,23 +90,25 @@ namespace SiraLocalizer.Providers.Crowdin
                     yield return new LocalizationFile(content, 1000);
                 }
             }
+            if (failedToReadFile) throw new IOException("One or more cached Crowdin localization files could not be read.");
         }
 
         public async Task DownloadLocalizationsAsync(CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             string manifestContent = await GetRemoteManifestContentAsync();
+            cancellationToken.ThrowIfCancellationRequested();
 
             if (manifestContent == null)
             {
-                _logger.Error("Got empty manifest from Crowdin");
-                return;
+                throw new IOException("Crowdin returned an empty remote manifest.");
             }
 
             CrowdinDistributionManifest manifest = DeserializeManifest(manifestContent);
 
-            if (manifest == null)
+            if (manifest == null || manifest.files == null)
             {
-                return;
+                throw new JsonSerializationException("The remote Crowdin manifest has no file list.");
             }
 
             if (!await CheckIfUpdateAvailableAsync(manifest))
@@ -112,6 +117,7 @@ namespace SiraLocalizer.Providers.Crowdin
                 return;
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
             // wipe existing files to avoid conflicts if names changed
             if (Directory.Exists(kDownloadedFolder))
             {
@@ -139,16 +145,21 @@ namespace SiraLocalizer.Providers.Crowdin
 
         public async Task<bool> CheckForUpdatesAsync(CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             string manifestContent = await GetRemoteManifestContentAsync();
+            cancellationToken.ThrowIfCancellationRequested();
 
             if (manifestContent == null)
             {
-                return false;
+                throw new IOException("Crowdin returned an empty remote manifest.");
             }
 
             CrowdinDistributionManifest manifest = DeserializeManifest(manifestContent);
-
-            return manifest != null && await CheckIfUpdateAvailableAsync(manifest);
+            if (manifest == null || manifest.files == null)
+                throw new JsonSerializationException("The remote Crowdin manifest has no file list.");
+            bool available = await CheckIfUpdateAvailableAsync(manifest);
+            cancellationToken.ThrowIfCancellationRequested();
+            return available;
         }
 
         private CrowdinDistributionManifest DeserializeManifest(string manifestContent)
@@ -178,12 +189,12 @@ namespace SiraLocalizer.Providers.Crowdin
             if (request.result == UnityWebRequest.Result.ProtocolError)
             {
                 _logger.Error($"'{url}' responded with {request.responseCode} ({request.error})");
-                return null;
+                throw new IOException($"Crowdin manifest request returned HTTP {request.responseCode}.");
             }
             else if (request.result != UnityWebRequest.Result.Success)
             {
                 _logger.Error($"Request to '{url}' failed: {request.result}");
-                return null;
+                throw new IOException($"Crowdin manifest request failed: {request.result}.");
             }
 
             return request.downloadHandler.text;
@@ -263,12 +274,12 @@ namespace SiraLocalizer.Providers.Crowdin
             if (request.result == UnityWebRequest.Result.ProtocolError)
             {
                 _logger.Error($"'{url}' responded with {request.responseCode} ({request.error})");
-                return;
+                throw new IOException($"Crowdin localization download returned HTTP {request.responseCode}.");
             }
             else if (request.result != UnityWebRequest.Result.Success)
             {
                 _logger.Error($"Request to '{url}' failed: {request.result}");
-                return;
+                throw new IOException($"Crowdin localization download failed: {request.result}.");
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(filePath));
