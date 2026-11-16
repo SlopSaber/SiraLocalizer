@@ -13,9 +13,9 @@ namespace SiraLocalizer.HarmonyPatches
             yield return AccessTools.DeclaredMethod(typeof(LocalizationLanguageExtensions), nameof(LocalizationLanguageExtensions.ToCultureInfoName));
         }
 
-        public static bool Prefix(LocalizationLanguage language, ref string __result)
+        public static bool Prefix(LocalizationLanguage __0, ref string __result)
         {
-            __result = GetIetfLanguageCode((Locale)language);
+            __result = GetIetfLanguageCode((Locale)__0);
             return false;
         }
 
