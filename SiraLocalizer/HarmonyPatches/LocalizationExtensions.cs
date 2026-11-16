@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Reflection;
-using BGLib.Polyglot;
 using HarmonyLib;
 
 namespace SiraLocalizer.HarmonyPatches
@@ -61,9 +60,10 @@ namespace SiraLocalizer.HarmonyPatches
         }
     }
 
-    [HarmonyPatch(typeof(LocalizationLanguageExtensions), nameof(LocalizationLanguageExtensions.ToLocalizationLanguage), [typeof(string)])]
+    [HarmonyPatch]
     internal static class LocalizationExtensions_ToLanguage
     {
+        private static MethodBase TargetMethod() => Legato.LocalizationSupport.NativeLocalization.ParseLanguageMethod;
         public static bool Prefix(string serializedName, ref LocalizationLanguage __result)
         {
             __result = (LocalizationLanguage)FromIetfLanguageCode(serializedName);

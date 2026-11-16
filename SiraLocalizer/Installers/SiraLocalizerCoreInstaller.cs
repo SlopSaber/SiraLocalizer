@@ -23,6 +23,7 @@ namespace SiraLocalizer.Installers
         public override void InstallBindings()
         {
             Container.BindInstance(_config).AsSingle();
+            Container.Bind<Legato.LocalizationSupport.LanguagePreferences>().AsSingle();
 
             Container.Bind(typeof(LocalizationManager), typeof(IAffinity), typeof(IInitializable), typeof(IDisposable)).To<LocalizationManager>().AsSingle();
             Container.Bind(typeof(FontLoader), typeof(IInitializable), typeof(IDisposable)).To<FontLoader>().AsSingle();

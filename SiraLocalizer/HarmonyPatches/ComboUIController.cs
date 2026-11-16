@@ -1,4 +1,4 @@
-﻿using HarmonyLib;
+using HarmonyLib;
 using HMUI;
 using TMPro;
 using UnityEngine;

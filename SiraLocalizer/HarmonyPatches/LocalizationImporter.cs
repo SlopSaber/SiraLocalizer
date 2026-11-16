@@ -1,5 +1,4 @@
 using System;
-using BGLib.Polyglot;
 using HarmonyLib;
 using IPA.Utilities;
 

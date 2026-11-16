@@ -116,8 +116,18 @@
     <LegatoEnableObjectDiscovery>true</LegatoEnableObjectDiscovery>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-local.49" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="11.0.0" Condition="'$(LegatoTargetVersion)' == '1.29.1' OR '$(LegatoTargetVersion)' == '1.29.0'" />
+    <PackageReference Include="System.Threading.Tasks.Extensions" Version="4.6.3" Condition="'$(LegatoTargetVersion)' == '1.29.1' OR '$(LegatoTargetVersion)' == '1.29.0'" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.226" PrivateAssets="all" />
   </ItemGroup>
+  <PropertyGroup>
+    <LegatoEnableNativeTypeAliases>true</LegatoEnableNativeTypeAliases>
+    <LegatoEnableLocalizationAliases>true</LegatoEnableLocalizationAliases>
+    <LegatoEnableLocalizationAccess>true</LegatoEnableLocalizationAccess>
+    <LegatoEnableSiraLocalizerProviders>true</LegatoEnableSiraLocalizerProviders>
+    <LegatoEnableWebRequests>true</LegatoEnableWebRequests>
+    <LegatoUseLoaderJson>true</LegatoUseLoaderJson>
+  </PropertyGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.Net.SDK" />
   <Import Project="..\BSIPA.Layout.targets" Condition="Exists('$(GameDirectory)\IPA\Data\Managed\IPA.Loader.dll') OR Exists('$(BeatSaberDir)\IPA\Data\Managed\IPA.Loader.dll')" />
 </Project>

@@ -1,4 +1,3 @@
-using BGLib.Polyglot;
 using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,7 +17,7 @@ namespace SiraLocalizer.UI
             GameObject root = container.InstantiatePrefab(template, parent);
             root.name = "AutoCheckForUpdatesToggle";
 
-            Destroy(root.GetComponent<SwitchSettingsController>());
+            Destroy(root.GetComponent("SwitchSettingsController"));
 
             var rootTransform = (RectTransform)root.transform;
             rootTransform.SetParent(parent, false);

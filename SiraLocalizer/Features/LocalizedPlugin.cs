@@ -1,4 +1,4 @@
-﻿namespace SiraLocalizer.Features
+namespace SiraLocalizer.Features
 {
     internal class LocalizedPlugin
     {

@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using BGLib.Polyglot;
 using HMUI;
 using JetBrains.Annotations;
 using SiraLocalizer.Records;
@@ -12,7 +11,7 @@ using Zenject;
 
 namespace SiraLocalizer.UI
 {
-    internal class TranslationDetailsTextController : MonoBehaviour, ILocalize
+    internal class TranslationDetailsTextController : Legato.LocalizationSupport.LocalizationListener
     {
         private LanguageSettingsController _languageSettingsController;
         private TextMeshProUGUI _credits;
@@ -45,7 +44,7 @@ namespace SiraLocalizer.UI
             return controller;
         }
 
-        public void OnLocalize(LocalizationModel model)
+        protected override void LocaleChanged()
         {
             RefreshValues();
         }
@@ -121,7 +120,7 @@ namespace SiraLocalizer.UI
             if (!_credits || !_translationStatus) return;
 
             int idx = _languageSettingsController._idx;
-            LocalizationLanguage language = Localization.Instance._localization.SupportedLanguages[idx];
+            LocalizationLanguage language = Legato.LocalizationSupport.NativeLocalization.SupportedLanguages[idx];
 
             if (language <= LocalizationLanguage.English)
             {
@@ -130,7 +129,7 @@ namespace SiraLocalizer.UI
                 return;
             }
 
-            string contributors = Localization.Instance.GetLanguages("LANGUAGE_CONTRIBUTORS").ElementAtOrDefault((int)language);
+            string contributors = Legato.LocalizationSupport.NativeLocalization.GetLanguages("LANGUAGE_CONTRIBUTORS").ElementAtOrDefault((int)language);
             _credits.text = string.Format(Localization.Instance.Get("TRANSLATED_BY", language), !string.IsNullOrWhiteSpace(contributors) ? contributors : "—");
 
             List<TranslationStatus> statuses = _localizationManager.GetTranslationStatuses((Locale)language);

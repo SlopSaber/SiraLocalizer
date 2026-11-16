@@ -1,5 +1,4 @@
 using System.Globalization;
-using BGLib.Polyglot;
 using HarmonyLib;
 
 namespace SiraLocalizer.HarmonyPatches

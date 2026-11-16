@@ -186,12 +186,12 @@ namespace SiraLocalizer.Providers.Crowdin
             using var request = UnityWebRequest.Get(url);
             await request.SendWebRequest();
 
-            if (request.result == UnityWebRequest.Result.ProtocolError)
+            if (Legato.Unity.WebRequestCompatibility.IsProtocolError(request))
             {
                 _logger.Error($"'{url}' responded with {request.responseCode} ({request.error})");
                 throw new IOException($"Crowdin manifest request returned HTTP {request.responseCode}.");
             }
-            else if (request.result != UnityWebRequest.Result.Success)
+            else if (!Legato.Unity.WebRequestCompatibility.IsSuccess(request))
             {
                 _logger.Error($"Request to '{url}' failed: {request.result}");
                 throw new IOException($"Crowdin manifest request failed: {request.result}.");
@@ -271,12 +271,12 @@ namespace SiraLocalizer.Providers.Crowdin
             using var request = UnityWebRequest.Get(url);
             await request.SendWebRequest();
 
-            if (request.result == UnityWebRequest.Result.ProtocolError)
+            if (Legato.Unity.WebRequestCompatibility.IsProtocolError(request))
             {
                 _logger.Error($"'{url}' responded with {request.responseCode} ({request.error})");
                 throw new IOException($"Crowdin localization download returned HTTP {request.responseCode}.");
             }
-            else if (request.result != UnityWebRequest.Result.Success)
+            else if (!Legato.Unity.WebRequestCompatibility.IsSuccess(request))
             {
                 _logger.Error($"Request to '{url}' failed: {request.result}");
                 throw new IOException($"Crowdin localization download failed: {request.result}.");

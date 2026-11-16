@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using BGLib.Polyglot;
 using HarmonyLib;
 using SiraLocalizer.Records;
 using UnityEngine;

@@ -1,5 +1,4 @@
 using System;
-using BGLib.Polyglot;
 using HMUI;
 using TMPro;
 using UnityEngine;

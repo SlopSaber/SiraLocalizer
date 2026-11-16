@@ -19,13 +19,13 @@ namespace SiraLocalizer.Utilities.WebRequests
 
             await webRequest.SendWebRequest();
 
-            if (webRequest.result == UnityWebRequest.Result.ProtocolError)
+            if (Legato.Unity.WebRequestCompatibility.IsProtocolError(webRequest))
             {
                 throw new WebRequestException(webRequest.responseCode, webRequest.error, webRequest.downloadHandler?.data);
             }
-            else if (webRequest.result != UnityWebRequest.Result.Success)
+            else if (!Legato.Unity.WebRequestCompatibility.IsSuccess(webRequest))
             {
-                throw new WebRequestException(webRequest.result);
+                throw new WebRequestException(webRequest.error);
             }
         }
     }

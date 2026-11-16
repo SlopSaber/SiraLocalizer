@@ -1,4 +1,3 @@
-using BGLib.Polyglot;
 
 namespace SiraLocalizer
 {

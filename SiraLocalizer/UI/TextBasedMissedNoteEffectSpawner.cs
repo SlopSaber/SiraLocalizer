@@ -1,4 +1,3 @@
-using BGLib.Polyglot;
 using UnityEngine;
 
 namespace SiraLocalizer.UI

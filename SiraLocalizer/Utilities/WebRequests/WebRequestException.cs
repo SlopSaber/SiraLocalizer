@@ -10,7 +10,7 @@ namespace SiraLocalizer.Utilities.WebRequests
     /// </summary>
     public class WebRequestException : Exception
     {
-        internal WebRequestException(UnityWebRequest.Result result)
+        internal WebRequestException(string result)
             : base($"Failed to send web request: {result}")
         {
         }

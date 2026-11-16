@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using BGLib.Polyglot;
 using JetBrains.Annotations;
 using SiraLocalizer.Providers;
 using SiraLocalizer.Records;
@@ -24,11 +23,11 @@ namespace SiraLocalizer
         private readonly Settings _config;
         private readonly List<ILocalizationProvider> _localizationProviders;
         private readonly List<ILocalizationDownloader> _localizationDownloaders;
-        private readonly SettingsManager _settingsManager;
+        private readonly Legato.LocalizationSupport.LanguagePreferences _settingsManager;
 
         private readonly List<LocalizationFile> _localizationFiles = new();
 
-        public LocalizationManager(SiraLog logger, Settings config, List<ILocalizationProvider> localizationProviders, List<ILocalizationDownloader> localizationDownloaders, SettingsManager settingsManager)
+        public LocalizationManager(SiraLog logger, Settings config, List<ILocalizationProvider> localizationProviders, List<ILocalizationDownloader> localizationDownloaders, Legato.LocalizationSupport.LanguagePreferences settingsManager)
         {
             _logger = logger;
             _config = config;
@@ -155,7 +154,7 @@ namespace SiraLocalizer
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            LocalizationImporter.ImportFromFiles(Localization.Instance.inputFiles);
+            Legato.LocalizationSupport.NativeLocalization.ImportFiles();
             if (failures?.Count > 0) throw new AggregateException("One or more localization providers failed to reload.", failures);
         }
 
@@ -166,7 +165,7 @@ namespace SiraLocalizer
 
         internal List<TranslationStatus> GetTranslationStatuses(Locale language)
         {
-            var languageStrings = Localization.Instance._languageStrings;
+            var languageStrings = Legato.LocalizationSupport.NativeLocalization.Strings;
             var statuses = new List<TranslationStatus>();
 
             foreach (LocalizationDefinition def in LocalizationDefinition.loadedDefinitions)
@@ -261,7 +260,7 @@ namespace SiraLocalizer
         {
             text = text.Replace("\r\n", "\n");
             List<List<string>> list = CsvReader.Parse(text);
-            var languageStrings = Localization.Instance._languageStrings;
+            var languageStrings = Legato.LocalizationSupport.NativeLocalization.Strings;
 
             foreach (List<string> row in list.SkipWhile(r => r[0] != "Polyglot").Skip(1))
             {
@@ -306,23 +305,23 @@ namespace SiraLocalizer
 
         private void UpdateSupportedLanguages()
         {
-            if (Localization._instance == null)
+            if (!Legato.LocalizationSupport.NativeLocalization.HasInstance)
             {
                 return;
             }
 
             IEnumerable<Locale> languages = GetSupportedLanguages();
 
-            List<LocalizationLanguage> supportedLanguages = Localization.Instance._localization.supportedLanguages;
+            List<LocalizationLanguage> supportedLanguages = Legato.LocalizationSupport.NativeLocalization.SupportedLanguages;
             supportedLanguages.Clear();
             supportedLanguages.AddRange(languages.Cast<LocalizationLanguage>());
 
-            Localization.Instance.SelectedLanguage = _settingsManager.settings.misc.language.ToLocalizationLanguage();
+            Localization.Instance.SelectedLanguage = _settingsManager.Selected;
         }
 
         private IEnumerable<Locale> GetSupportedLanguages()
         {
-            var languageStrings = Localization.Instance._languageStrings;
+            var languageStrings = Legato.LocalizationSupport.NativeLocalization.Strings;
 
             if (!languageStrings.TryGetValue("LANGUAGE_THIS", out List<string> languageNames))
             {

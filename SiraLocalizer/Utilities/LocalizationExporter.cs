@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
-using BGLib.Polyglot;
 using IPA.Utilities;
 using SiraUtil.Logging;
 using Zenject;
@@ -58,7 +57,7 @@ namespace SiraLocalizer.Utilities
                 {
                     writer.WriteLine("Polyglot,100," + new string(',', numberOfLanguages));
 
-                    foreach (LocalizationAsset baseGameAsset in _localizationModel.inputFiles.Take(2))
+                    foreach (LocalizationAsset baseGameAsset in Legato.LocalizationSupport.NativeLocalization.InputFiles.Take(2))
                     {
                         _logger.Info($"Processing '{baseGameAsset.TextAsset.name}'");
 
