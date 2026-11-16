@@ -193,8 +193,8 @@ namespace SiraLocalizer.Providers.Crowdin
             }
             else if (!Legato.Unity.WebRequestCompatibility.IsSuccess(request))
             {
-                _logger.Error($"Request to '{url}' failed: {request.result}");
-                throw new IOException($"Crowdin manifest request failed: {request.result}.");
+                _logger.Error($"Request to '{url}' failed: {request.error}");
+                throw new IOException($"Crowdin manifest request failed: {request.error}.");
             }
 
             return request.downloadHandler.text;
@@ -278,8 +278,8 @@ namespace SiraLocalizer.Providers.Crowdin
             }
             else if (!Legato.Unity.WebRequestCompatibility.IsSuccess(request))
             {
-                _logger.Error($"Request to '{url}' failed: {request.result}");
-                throw new IOException($"Crowdin localization download failed: {request.result}.");
+                _logger.Error($"Request to '{url}' failed: {request.error}");
+                throw new IOException($"Crowdin localization download failed: {request.error}.");
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(filePath));

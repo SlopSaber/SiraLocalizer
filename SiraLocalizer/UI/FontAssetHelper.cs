@@ -21,7 +21,7 @@ namespace SiraLocalizer.UI
             bool shouldCopy = texture != null && texture.width > 0 && texture.height > 0;
 
             // 1 × 1 texture causes TMP to reinitialize the texture
-            Texture2D newTexture = new(shouldCopy ? texture.width : 1, shouldCopy ? texture.height : 1, texture.graphicsFormat, texture.mipmapCount, TextureCreationFlags.DontInitializePixels | TextureCreationFlags.DontUploadUponCreate)
+            Texture2D newTexture = new(shouldCopy ? texture.width : 1, shouldCopy ? texture.height : 1, texture.graphicsFormat, texture.mipmapCount, Legato.Assets.FontResources.CopyTextureFlags)
             {
                 name = $"{newName} Atlas",
             };

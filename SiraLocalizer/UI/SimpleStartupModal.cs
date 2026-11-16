@@ -83,7 +83,7 @@ namespace SiraLocalizer.UI
             text.fontMaterial = template.fontMaterial;
             text.fontSize = 5;
             text.alignment = TextAlignmentOptions.TopLeft;
-            text.textWrappingMode = TextWrappingModes.Normal;
+            Legato.Unity.TextWrapping.Set(text, true);
             text.richText = true;
 
             LocalizedTextMeshProUGUI localizedText = textObject.AddComponent<LocalizedTextMeshProUGUI>();

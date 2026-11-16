@@ -13,8 +13,8 @@
     <DisableCopyToGame>false</DisableCopyToGame>
     <TargetFramework>net472</TargetFramework>
     <LangVersion>12</LangVersion>
-    <EnableFrameworkPathOverride>true</EnableFrameworkPathOverride>
-    <FrameworkPathOverride>$(BeatSaberDir)\Beat Saber_Data\Managed</FrameworkPathOverride>
+    <EnableFrameworkPathOverride>false</EnableFrameworkPathOverride>
+    
     <ReferencePath>$(BeatSaberDir)\Beat Saber_Data\Managed;$(BeatSaberDir)\Libs;$(BeatSaberDir)\Plugins;$(ReferencePath)</ReferencePath>
     <AssemblySearchPaths>$(ReferencePath);$(AssemblySearchPaths)</AssemblySearchPaths>
   </PropertyGroup>
@@ -71,6 +71,8 @@
     <Reference Include="Unity.ResourceManager" />
     <Reference Include="Unity.TextMeshPro" Publicize="True" />
     <Reference Include="UnityEngine" />
+    <Reference Include="UnityEngine.ImageConversionModule" />
+    <Reference Include="UnityEngine.JSONSerializeModule" />
     <Reference Include="UnityEngine.AssetBundleModule" />
     <Reference Include="UnityEngine.CoreModule" />
     <Reference Include="UnityEngine.TextCoreFontEngineModule" Condition="Exists('$(GameDirectory)\Beat Saber_Data\Managed\UnityEngine.TextCoreFontEngineModule.dll')" />
@@ -83,7 +85,8 @@
     <Reference Include="Zenject-usage" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Resources\**\*.*" />
+    <EmbeddedResource Include="Resources\**\*.*" Exclude="Resources\PortableFonts\**\*" />
+    <EmbeddedResource Include="Resources\PortableFonts\**\*" Condition="'$(LegatoTargetVersion)' == '1.29.1' OR '$(LegatoTargetVersion)' == '1.29.0'" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="BSIPA.AssemblyPublicizer.MSBuild" Version="0.5.1">
@@ -120,7 +123,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="11.0.0" Condition="'$(LegatoTargetVersion)' == '1.29.1' OR '$(LegatoTargetVersion)' == '1.29.0'" />
     <PackageReference Include="System.Threading.Tasks.Extensions" Version="4.6.3" Condition="'$(LegatoTargetVersion)' == '1.29.1' OR '$(LegatoTargetVersion)' == '1.29.0'" />
-    <PackageReference Include="LegatoBS" Version="0.1.2-local.226" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.227" PrivateAssets="all" />
   </ItemGroup>
   <PropertyGroup>
     <LegatoEnableNativeTypeAliases>true</LegatoEnableNativeTypeAliases>
@@ -128,6 +131,9 @@
     <LegatoEnableLocalizationAccess>true</LegatoEnableLocalizationAccess>
     <LegatoEnableSiraLocalizerProviders>true</LegatoEnableSiraLocalizerProviders>
     <LegatoEnableWebRequests>true</LegatoEnableWebRequests>
+    <LegatoEnableTextWrapping>true</LegatoEnableTextWrapping>
+    <LegatoEnablePortableFonts>true</LegatoEnablePortableFonts>
+    <LegatoEnableFontResources>true</LegatoEnableFontResources>
     <LegatoUseLoaderJson>true</LegatoUseLoaderJson>
   </PropertyGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.Net.SDK" />

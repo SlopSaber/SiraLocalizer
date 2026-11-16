@@ -31,12 +31,10 @@ namespace SiraLocalizer.Utilities
         };
 
         private readonly SiraLog _logger;
-        private readonly LocalizationModel _localizationModel;
 
-        internal LocalizationExporter(SiraLog logger, LocalizationModel localizationModel)
+        internal LocalizationExporter(SiraLog logger)
         {
             _logger = logger;
-            _localizationModel = localizationModel;
         }
 
         public void Initialize()

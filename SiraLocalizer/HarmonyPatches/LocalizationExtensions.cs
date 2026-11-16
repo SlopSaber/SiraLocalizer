@@ -63,6 +63,7 @@ namespace SiraLocalizer.HarmonyPatches
     [HarmonyPatch]
     internal static class LocalizationExtensions_ToLanguage
     {
+        [HarmonyTargetMethod]
         private static MethodBase TargetMethod() => Legato.LocalizationSupport.NativeLocalization.ParseLanguageMethod;
         public static bool Prefix(string serializedName, ref LocalizationLanguage __result)
         {
