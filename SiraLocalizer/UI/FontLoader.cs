@@ -144,7 +144,7 @@ namespace SiraLocalizer.UI
             if (!_fallbackFontAssets.Any()) return;
 
             _processedFontAssets.RemoveWhere(fontAsset => fontAsset == null);
-            TMP_FontAsset[] fontAssets = Resources.FindObjectsOfTypeAll<TMP_FontAsset>();
+            TMP_FontAsset[] fontAssets = Legato.Unity.ObjectDiscovery.FindLoaded<TMP_FontAsset>();
             bool changed = false;
 
             foreach (FontReplacementStrategy strategy in kFontReplacementStrategies)
@@ -161,7 +161,7 @@ namespace SiraLocalizer.UI
             if (!changed) return;
 
             // Existing text needs rebuilding only when a font's fallbacks changed.
-            foreach (TMP_Text text in Object.FindObjectsByType<TMP_Text>(FindObjectsSortMode.None))
+            foreach (TMP_Text text in Legato.Unity.ObjectDiscovery.FindActiveUnsorted<TMP_Text>())
             {
                 text.SetAllDirty();
             }
