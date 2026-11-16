@@ -41,6 +41,7 @@
     </PluginFeatures>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="Polyglot" Publicize="true" Condition="Exists('$(GameDirectory)\Beat Saber_Data\Managed\Polyglot.dll')" />
     <Reference Include="netstandard" HintPath="$(BeatSaberDir)\Beat Saber_Data\Managed\netstandard.dll" Private="false" />
     <DependsOn Include="BSIPA" Version="^5.0.0" />
     <DependsOn Include="SiraUtil" Version="^3.1.3" />
@@ -72,7 +73,8 @@
     <Reference Include="UnityEngine" />
     <Reference Include="UnityEngine.AssetBundleModule" />
     <Reference Include="UnityEngine.CoreModule" />
-    <Reference Include="UnityEngine.TextCoreFontEngineModule" />
+    <Reference Include="UnityEngine.TextCoreFontEngineModule" Condition="Exists('$(GameDirectory)\Beat Saber_Data\Managed\UnityEngine.TextCoreFontEngineModule.dll')" />
+    <Reference Include="UnityEngine.TextCoreModule" Condition="Exists('$(GameDirectory)\Beat Saber_Data\Managed\UnityEngine.TextCoreModule.dll')" />
     <Reference Include="UnityEngine.TextRenderingModule" />
     <Reference Include="UnityEngine.UI" />
     <Reference Include="UnityEngine.UIModule" />
