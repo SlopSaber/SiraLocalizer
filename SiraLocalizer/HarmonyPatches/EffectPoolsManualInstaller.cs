@@ -6,7 +6,11 @@ using Object = UnityEngine.Object;
 
 namespace SiraLocalizer.HarmonyPatches
 {
+#if LEGATO_BEFORE_MULTIPLAYER
+    [HarmonyPatch(typeof(EffectPoolsInstaller), nameof(EffectPoolsInstaller.ManualInstallBindings))]
+#else
     [HarmonyPatch(typeof(EffectPoolsManualInstaller), nameof(EffectPoolsManualInstaller.ManualInstallBindings))]
+#endif
     internal static class EffectPoolsManualInstaller_ManualInstallBindings
     {
         private static TMP_FontAsset _fontAsset;
@@ -15,6 +19,9 @@ namespace SiraLocalizer.HarmonyPatches
         {
             FlyingTextEffect flyingTextEffect = CreateFlyingTextEffectPrefab(container, ____flyingTextEffectPrefab);
             container.BindMemoryPool<FlyingTextEffect, FlyingTextEffect.Pool>().WithInitialSize(20).FromComponentInNewPrefab(flyingTextEffect).WhenInjectedInto<ItalicizedFlyingTextSpawner>();
+#if LEGATO_BEFORE_MULTIPLAYER
+            container.BindInterfacesTo<LegacyMissTextScope>().AsSingle();
+#endif
         }
 
         private static FlyingTextEffect CreateFlyingTextEffectPrefab(DiContainer container, FlyingTextEffect original)

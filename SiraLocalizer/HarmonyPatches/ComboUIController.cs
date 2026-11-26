@@ -13,7 +13,8 @@ namespace SiraLocalizer.HarmonyPatches
             var textTransform = (RectTransform)__instance.transform.Find("ComboText");
             GameObject textObject = textTransform.gameObject;
 
-            TextMeshProUGUI text = textObject.GetComponent<CurvedTextMeshPro>();
+            TextMeshProUGUI text = textObject.GetComponent<TextMeshProUGUI>();
+            if (text == null) return;
             text.fontStyle |= FontStyles.UpperCase;
             text.alignment = TextAlignmentOptions.Baseline;
 

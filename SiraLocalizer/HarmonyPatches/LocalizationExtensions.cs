@@ -1,3 +1,4 @@
+#if !LEGATO_NATIVE_POLYGLOT
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
@@ -114,3 +115,4 @@ namespace SiraLocalizer.HarmonyPatches
         }
     }
 }
+#endif

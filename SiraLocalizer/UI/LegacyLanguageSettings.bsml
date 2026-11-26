@@ -1,0 +1,8 @@
+<vertical preferred-width="95" spacing="3" pad="4" child-control-height="false">
+    <dropdown-list-setting id="language-dropdown" text="Language" value="language" choices="languages"
+                           formatter="language-name" apply-on-change="true"/>
+    <text text="~translationDetails" align="Center" font-size="3"/>
+    <checkbox-setting text-key="AUTOMATICALLY_DOWNLOAD_UPDATES_ON_STARTUP" value="automatic-download"
+                      apply-on-change="true"/>
+    <button text="~updateLabel" interactable="~canUpdate" on-click="update"/>
+</vertical>

@@ -13,6 +13,7 @@ namespace SiraLocalizer.HarmonyPatches
         }
     }
 
+#if !LEGATO_BEFORE_MULTIPLAYER
     [HarmonyPatch(typeof(MultiplayerLocalActiveLevelFailController), nameof(MultiplayerLocalActiveLevelFailController.Start))]
     internal class MultiplayerLocalActiveLevelFailController_Start : LevelFailedController_Start
     {
@@ -21,6 +22,7 @@ namespace SiraLocalizer.HarmonyPatches
             FixLineSpacing(____levelFailedTextEffect);
         }
     }
+#endif
 
     internal class LevelFailedController_Start
     {

@@ -314,10 +314,28 @@ namespace SiraLocalizer
 
             List<LocalizationLanguage> supportedLanguages = Legato.LocalizationSupport.NativeLocalization.SupportedLanguages;
             supportedLanguages.Clear();
-            supportedLanguages.AddRange(languages.Cast<LocalizationLanguage>());
+            supportedLanguages.AddRange(languages.Select(language => (LocalizationLanguage)language));
 
+#if LEGATO_NATIVE_POLYGLOT
+            if (!supportedLanguages.Contains(LocalizationLanguage.English))
+                supportedLanguages.Insert(0, LocalizationLanguage.English);
+
+            var preferred = _config.legacyLanguage < 0 ? _settingsManager.Selected : (LocalizationLanguage)_config.legacyLanguage;
+            Localization.Instance.SelectLanguage(supportedLanguages.Contains(preferred) ? preferred : LocalizationLanguage.English);
+#else
             Localization.Instance.SelectedLanguage = _settingsManager.Selected;
+#endif
         }
+
+#if LEGATO_NATIVE_POLYGLOT
+        internal void SelectLanguage(Locale language)
+        {
+            var native = (LocalizationLanguage)language;
+            if (!Legato.LocalizationSupport.NativeLocalization.SupportedLanguages.Contains(native)) return;
+            _config.legacyLanguage = (int)language;
+            Localization.Instance.SelectLanguage(native);
+        }
+#endif
 
         private IEnumerable<Locale> GetSupportedLanguages()
         {

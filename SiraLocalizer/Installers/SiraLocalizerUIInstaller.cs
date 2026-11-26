@@ -7,7 +7,11 @@ namespace SiraLocalizer.Installers
     {
         public override void InstallBindings()
         {
+#if LEGATO_NATIVE_POLYGLOT
+            Container.BindInterfacesTo<LegacyLanguageMenu>().AsSingle();
+#else
             Container.BindInterfacesTo<LanguageSettingCreator>().AsSingle();
+#endif
         }
     }
 }

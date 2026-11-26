@@ -11,5 +11,9 @@ namespace SiraLocalizer
         public virtual bool startupModalDismissed { get; set; } = false;
 
         public virtual string crowdinAccessToken { get; set; }
+
+#if LEGATO_NATIVE_POLYGLOT
+        public virtual int legacyLanguage { get; set; } = -1;
+#endif
     }
 }
