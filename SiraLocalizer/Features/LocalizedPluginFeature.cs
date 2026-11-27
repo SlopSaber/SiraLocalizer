@@ -1,4 +1,5 @@
 using System.IO;
+using System.Reflection;
 using System.Text.RegularExpressions;
 using IPA.Loader;
 using IPA.Loader.Features;
@@ -58,18 +59,20 @@ namespace SiraLocalizer.Features
         /// <inheritdoc />
         public override void AfterInit(PluginMetadata pluginMetadata)
         {
-            string resourcePath = _localizedPlugin.resourcePath;
-            Stream resourceStream = pluginMetadata.Assembly.GetManifestResourceStream(resourcePath);
+            RegisterLocalization(pluginMetadata.Assembly, _localizedPlugin);
+        }
 
+        internal static void RegisterLocalization(Assembly assembly, LocalizedPlugin plugin)
+        {
+            Stream resourceStream = assembly.GetManifestResourceStream(plugin.resourcePath);
             if (resourceStream == null)
             {
-                logger.Error($"Resource '{_localizedPlugin.resourcePath}' does not exist in assembly '{pluginMetadata.Assembly.FullName}'");
+                logger.Error($"Resource '{plugin.resourcePath}' does not exist in assembly '{assembly.FullName}'");
                 return;
             }
 
             using var reader = new StreamReader(resourceStream);
-
-            LocalizationDefinition.Add("plugins/" + _localizedPlugin.id, _localizedPlugin.name, PolyglotUtil.GetKeysFromLocalizationAsset(reader.ReadToEnd()));
+            LocalizationDefinition.Add("plugins/" + plugin.id, plugin.name, PolyglotUtil.GetKeysFromLocalizationAsset(reader.ReadToEnd()));
         }
     }
 }

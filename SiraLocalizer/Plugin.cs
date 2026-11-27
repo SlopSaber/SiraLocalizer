@@ -23,6 +23,14 @@ namespace SiraLocalizer
             _harmony = new Harmony(kHarmonyId);
 
             LocalizedPluginFeature.logger = logger;
+#if BEAT_SABER_1_11_1
+            LocalizedPluginFeature.RegisterLocalization(typeof(BeatSaberMarkupLanguage.BSMLParser).Assembly, new LocalizedPlugin
+            {
+                id = "beat-saber-markup-language",
+                name = "BeatSaberMarkupLanguage",
+                resourcePath = "BeatSaberMarkupLanguage.Resources.beat-saber-markup-language.csv"
+            });
+#endif
 
             zenjector.UseLogger(logger);
             zenjector.Install<SiraLocalizerCoreInstaller>(Location.App, conf.Generated<Settings>());
