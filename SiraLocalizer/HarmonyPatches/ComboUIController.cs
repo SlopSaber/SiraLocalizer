@@ -10,11 +10,13 @@ namespace SiraLocalizer.HarmonyPatches
     {
         public static void Postfix(ComboUIController __instance)
         {
-            var textTransform = (RectTransform)__instance.transform.Find("ComboText");
-            GameObject textObject = textTransform.gameObject;
-
-            TextMeshProUGUI text = textObject.GetComponent<TextMeshProUGUI>();
+#if LEGATO_BEFORE_MULTIPLAYER
+            TextMeshProUGUI text = __instance._comboText;
+#else
+            TextMeshProUGUI text = __instance.transform.Find("ComboText")?.GetComponent<TextMeshProUGUI>();
+#endif
             if (text == null) return;
+            RectTransform textTransform = text.rectTransform;
             text.fontStyle |= FontStyles.UpperCase;
             text.alignment = TextAlignmentOptions.Baseline;
 
