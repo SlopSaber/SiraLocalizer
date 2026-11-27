@@ -28,9 +28,12 @@ namespace SiraLocalizer.HarmonyPatches
     {
         protected static void FixLineSpacing(LevelFailedTextEffect levelFailedTextEffect)
         {
-            Transform textTransform = levelFailedTextEffect.transform.Find("Text");
-            TextMeshPro text = textTransform.GetComponent<TextMeshPro>();
-            text.lineSpacing = -40;
+            if (levelFailedTextEffect == null)
+                return;
+
+            TMP_Text text = levelFailedTextEffect.GetComponentInChildren<TMP_Text>(true);
+            if (text != null)
+                text.lineSpacing = -40;
         }
     }
 }
